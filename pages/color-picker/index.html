@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>颜色选择器与代码转换工具</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-container">
+    <header class="app-header">
+      <h1>颜色选择器与代码转换</h1>
+      <p>实时选取、微调颜色，支持一键复制常用格式代码</p>
+    </header>
+
+    <section class="picker-section" aria-label="颜色选取与预览">
+      <div class="preview-card" id="previewBox">
+        <div class="preview-overlay" id="previewOverlay">
+          <span class="preview-label">实时预览区域</span>
+          <span class="preview-hex" id="previewHex">#3B82F6</span>
+          <span class="contrast-badge" id="contrastBadge">建议深色文字 / 浅色文字</span>
+        </div>
+      </div>
+
+      <div class="controls-card">
+        <div class="control-row native-picker-row">
+          <label for="nativeColorInput">拾色器面板</label>
+          <div class="native-input-wrap">
+            <input type="color" id="nativeColorInput" value="#3b82f6" aria-label="选择颜色">
+            <input type="text" id="hexDirectInput" value="#3B82F6" maxlength="9" placeholder="#RRGGBB 或 #RRGGBBAA" aria-label="输入HEX颜色值">
+          </div>
+        </div>
+
+        <div class="sliders-group">
+          <div class="slider-item">
+            <div class="slider-header">
+              <label for="redSlider">R (红)</label>
+              <span id="redVal">59</span>
+            </div>
+            <input type="range" id="redSlider" min="0" max="255" value="59">
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <label for="greenSlider">G (绿)</label>
+              <span id="greenVal">130</span>
+            </div>
+            <input type="range" id="greenSlider" min="0" max="255" value="130">
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <label for="blueSlider">B (蓝)</label>
+              <span id="blueVal">246</span>
+            </div>
+            <input type="range" id="blueSlider" min="0" max="255" value="246">
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <label for="alphaSlider">A (透明度)</label>
+              <span id="alphaVal">1.00</span>
+            </div>
+            <input type="range" id="alphaSlider" min="0" max="100" value="100">
+          </div>
+        </div>
+
+        <div class="preset-section">
+          <span class="preset-title">常用预设色板</span>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="codes-section" aria-label="颜色代码输出">
+      <h2>常用颜色代码</h2>
+      <div class="code-list" id="codeList">
+        <div class="code-item">
+          <span class="code-tag">HEX</span>
+          <code class="code-value" id="codeHex">#3B82F6</code>
+          <button type="button" class="copy-btn" data-target="codeHex">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">HEXA</span>
+          <code class="code-value" id="codeHexa">#3B82F6FF</code>
+          <button type="button" class="copy-btn" data-target="codeHexa">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">RGB</span>
+          <code class="code-value" id="codeRgb">rgb(59, 130, 246)</code>
+          <button type="button" class="copy-btn" data-target="codeRgb">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">RGBA</span>
+          <code class="code-value" id="codeRgba">rgba(59, 130, 246, 1)</code>
+          <button type="button" class="copy-btn" data-target="codeRgba">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">HSL</span>
+          <code class="code-value" id="codeHsl">hsl(217, 91%, 60%)</code>
+          <button type="button" class="copy-btn" data-target="codeHsl">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">HSLA</span>
+          <code class="code-value" id="codeHsla">hsla(217, 91%, 60%, 1)</code>
+          <button type="button" class="copy-btn" data-target="codeHsla">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">CMYK</span>
+          <code class="code-value" id="codeCmyk">cmyk(76%, 47%, 0%, 4%)</code>
+          <button type="button" class="copy-btn" data-target="codeCmyk">复制</button>
+        </div>
+
+        <div class="code-item">
+          <span class="code-tag">CSS 变量</span>
+          <code class="code-value" id="codeCssVar">--color-primary: #3B82F6;</code>
+          <button type="button" class="copy-btn" data-target="codeCssVar">复制</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
