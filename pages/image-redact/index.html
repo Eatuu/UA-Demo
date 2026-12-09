@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片局部打码工具</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>局部打码</h1>
+        <p>马赛克 · 模糊 · 纯色混用</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-title">图片</div>
+        <div class="btn-row">
+          <label class="btn btn-primary file-btn">
+            打开图片
+            <input id="fileInput" type="file" accept="image/*" hidden>
+          </label>
+          <button id="exportBtn" class="btn" type="button" disabled>导出 PNG</button>
+        </div>
+        <p class="hint">支持拖拽图片到画布，或 Ctrl/Cmd + V 粘贴。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">当前绘制效果（可混用）</div>
+        <div class="segmented" id="effectGroup">
+          <button type="button" class="seg-btn active" data-effect="mosaic">马赛克</button>
+          <button type="button" class="seg-btn" data-effect="blur">高斯模糊</button>
+          <button type="button" class="seg-btn" data-effect="solid">纯色</button>
+        </div>
+
+        <div id="mosaicControls" class="control-block">
+          <label class="range-label">
+            <span>像素块大小</span>
+            <strong id="blockSizeVal">18 px</strong>
+          </label>
+          <input id="blockSize" type="range" min="4" max="72" value="18">
+        </div>
+
+        <div id="blurControls" class="control-block hidden">
+          <label class="range-label">
+            <span>模糊半径</span>
+            <strong id="blurRadiusVal">14 px</strong>
+          </label>
+          <input id="blurRadius" type="range" min="2" max="50" value="14">
+        </div>
+
+        <div id="solidControls" class="control-block hidden">
+          <label class="range-label">
+            <span>遮挡颜色</span>
+            <strong id="solidColorVal">#111827</strong>
+          </label>
+          <div class="color-row">
+            <input id="solidColor" type="color" value="#111827">
+            <button type="button" class="swatch" data-color="#111827" style="background:#111827" title="炭黑"></button>
+            <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="纯白"></button>
+            <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444" title="警示红"></button>
+            <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="深蓝"></button>
+            <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="琥珀黄"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">工具与形状</div>
+        <div class="tool-grid" id="toolGroup">
+          <button type="button" class="tool-btn active" data-tool="brush-circle">圆形笔刷</button>
+          <button type="button" class="tool-btn" data-tool="brush-square">方形笔刷</button>
+          <button type="button" class="tool-btn" data-tool="select-rect">矩形框选</button>
+          <button type="button" class="tool-btn" data-tool="select-ellipse">椭圆框选</button>
+          <button type="button" class="tool-btn" data-tool="select-lasso">多边形套索</button>
+          <button type="button" class="tool-btn" data-tool="hand">抓手 (H)</button>
+        </div>
+
+        <label class="toggle-row">
+          <input id="eraserToggle" type="checkbox">
+          <span>橡皮擦模式（按当前形状还原原图）</span>
+        </label>
+
+        <div class="control-block">
+          <label class="range-label">
+            <span>笔刷大小</span>
+            <strong id="brushSizeVal">48 px</strong>
+          </label>
+          <input id="brushSize" type="range" min="6" max="240" value="48">
+        </div>
+
+        <div class="control-block">
+          <label class="range-label">
+            <span>边缘羽化</span>
+            <strong id="featherVal">0 px</strong>
+          </label>
+          <input id="featherSize" type="range" min="0" max="60" value="0">
+        </div>
+
+        <p class="hint">套索：单击加点，点起点 / 双击 / Enter 闭合，Backspace 退点，Esc 取消。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">前后对比</div>
+        <label class="toggle-row">
+          <input id="compareToggle" type="checkbox">
+          <span>分屏对比</span>
+        </label>
+        <div id="compareControls" class="control-block hidden">
+          <label class="range-label">
+            <span>分割位置</span>
+            <strong id="splitVal">50%</strong>
+          </label>
+          <input id="splitRange" type="range" min="0" max="100" value="50">
+        </div>
+        <button id="holdOriginalBtn" class="btn btn-full" type="button" disabled>按住查看原图</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">历史</div>
+        <div class="btn-row">
+          <button id="undoBtn" class="btn" type="button" disabled>撤销</button>
+          <button id="resetBtn" class="btn" type="button" disabled>清空打码</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="zoom-bar">
+          <button id="zoomOutBtn" class="btn btn-sm" type="button" disabled>-</button>
+          <input id="zoomRange" type="range" min="10" max="400" value="100" disabled>
+          <button id="zoomInBtn" class="btn btn-sm" type="button" disabled>+</button>
+          <span id="zoomVal" class="zoom-val">100%</span>
+          <button id="fitBtn" class="btn btn-sm" type="button" disabled>适应</button>
+          <button id="oneToOneBtn" class="btn btn-sm" type="button" disabled>1:1</button>
+        </div>
+        <div id="statusText" class="status-text">未加载图片</div>
+      </header>
+
+      <div id="viewport" class="viewport">
+        <div id="emptyState" class="empty-state">
+          <p class="empty-title">拖入图片或点击左上角「打开图片」</p>
+          <p class="empty-sub">同一张图可叠加马赛克、高斯模糊与纯色，并调节边缘羽化。</p>
+        </div>
+        <canvas id="stageCanvas" class="stage-canvas hidden"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
