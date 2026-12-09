@@ -54,3 +54,7 @@ HTML、CSS、JS 完全分离，不拼接内联脚本或 HTML 字符串，避免�
 ![预览-1](./images/预览-1.jpg)
 
 ![预览-2](./images/预览-2.jpg)
+
+---
+
+Gemini 4 generated
