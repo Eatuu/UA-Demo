@@ -57,4 +57,4 @@ HTML、CSS、JS 完全分离，不拼接内联脚本或 HTML 字符串，避免�
 
 ---
 
-Gemini 4 generated
+Gemini 4 Hydrogen generated

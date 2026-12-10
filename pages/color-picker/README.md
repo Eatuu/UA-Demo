@@ -12,4 +12,4 @@
 
 ---
 
-Gemini 4 generated
+Gemini 4 Hydrogen generated
