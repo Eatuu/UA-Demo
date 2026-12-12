@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随机密码生成器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 随机密码生成器</h1>
+    <p class="subtitle">安全、快速生成强密码</p>
+
+    <div class="password-display">
+      <span class="password-text placeholder" id="password">点击下方按钮生成密码</span>
+      <button class="copy-btn" id="copyBtn" title="复制密码" aria-label="复制密码">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="strength" id="strengthSection" style="display: none;">
+      <div class="strength-bars">
+        <div class="strength-bar" id="bar1"></div>
+        <div class="strength-bar" id="bar2"></div>
+        <div class="strength-bar" id="bar3"></div>
+        <div class="strength-bar" id="bar4"></div>
+      </div>
+      <span class="strength-label" id="strengthLabel">—</span>
+    </div>
+
+    <div class="options">
+      <div class="option-row">
+        <span class="option-label">密码长度</span>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <input type="range" id="length" min="6" max="64" value="16">
+          <span class="length-value" id="lengthValue">16</span>
+        </div>
+      </div>
+
+      <div class="checkbox-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="uppercase" checked>
+          <span class="checkmark"></span>
+          <span class="option-label">大写字母 (A-Z)</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="lowercase" checked>
+          <span class="checkmark"></span>
+          <span class="option-label">小写字母 (a-z)</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="numbers" checked>
+          <span class="checkmark"></span>
+          <span class="option-label">数字 (0-9)</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="symbols" checked>
+          <span class="checkmark"></span>
+          <span class="option-label">符号 (!@#$...)</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="generate-btn" id="generateBtn">生成密码</button>
+
+    <p class="footer">密码在本地生成，不会上传到任何服务器</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
