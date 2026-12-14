@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVG 常规形状画板 &amp; 代码生成器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">SVG 形状画板</div>
+    <div class="toolbar">
+      <button type="button" class="tool-btn active" data-tool="select">选择 / 移动</button>
+      <button type="button" class="tool-btn" data-tool="pen">画笔</button>
+      <button type="button" class="tool-btn" data-tool="rect">矩形</button>
+      <button type="button" class="tool-btn" data-tool="circle">圆形</button>
+      <button type="button" class="tool-btn" data-tool="ellipse">椭圆</button>
+      <button type="button" class="tool-btn" data-tool="line">直线</button>
+      <button type="button" class="tool-btn" data-tool="triangle">三角形</button>
+      <button type="button" class="tool-btn" data-tool="star">五角星</button>
+    </div>
+    <div class="actions">
+      <input type="file" id="file-import" accept=".svg,.png,.jpg,.jpeg,.webp,.gif" hidden />
+      <button type="button" id="btn-import" class="action-btn primary">导入图像</button>
+      <button type="button" id="btn-undo" class="action-btn">撤销</button>
+      <button type="button" id="btn-clear" class="action-btn danger">清空画布</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧属性面板 -->
+    <aside class="panel left-panel">
+      <h3>图形样式设置</h3>
+      <div class="control-group">
+        <label for="fill-color">填充颜色</label>
+        <div class="color-row">
+          <input type="color" id="fill-color" value="#3b82f6" />
+          <label class="checkbox-label">
+            <input type="checkbox" id="no-fill" /> 无填充
+          </label>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="stroke-color">描边颜色</label>
+        <input type="color" id="stroke-color" value="#1e293b" />
+      </div>
+
+      <div class="control-group">
+        <label for="stroke-width">描边粗细: <span id="stroke-width-val">2</span>px</label>
+        <input type="range" id="stroke-width" min="1" max="20" value="2" />
+      </div>
+
+      <div class="control-group">
+        <label for="opacity">不透明度: <span id="opacity-val">100</span>%</label>
+        <input type="range" id="opacity" min="10" max="100" value="100" />
+      </div>
+
+      <hr />
+
+      <h3>画布尺寸</h3>
+      <div class="control-group row-2">
+        <div>
+          <label for="canvas-width">宽度 (px)</label>
+          <input type="number" id="canvas-width" value="640" min="100" max="2000" />
+        </div>
+        <div>
+          <label for="canvas-height">高度 (px)</label>
+          <input type="number" id="canvas-height" value="420" min="100" max="2000" />
+        </div>
+      </div>
+      <button type="button" id="btn-resize" class="action-btn full-width">应用画布尺寸</button>
+
+      <div class="selected-actions" id="selected-panel" style="display: none;">
+        <hr />
+        <h3>当前选中图形</h3>
+        <button type="button" id="btn-delete-selected" class="action-btn danger full-width">删除选中图形</button>
+      </div>
+    </aside>
+
+    <!-- 中间画布区域 -->
+    <section class="canvas-area">
+      <div class="canvas-wrapper">
+        <svg id="drawing-board" width="640" height="420" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <p class="hint">提示：支持导入本地 .svg 矢量图或 PNG/JPG 位图；切换至“选择 / 移动”可拖动任意图形或导入的图像。</p>
+    </section>
+
+    <!-- 右侧代码生成面板 -->
+    <aside class="panel right-panel">
+      <div class="code-header">
+        <h3>生成的 SVG 代码</h3>
+        <div class="code-btns">
+          <button type="button" id="btn-copy-svg" class="action-btn primary small">复制 SVG</button>
+          <button type="button" id="btn-download-svg" class="action-btn success small">下载 .svg</button>
+        </div>
+      </div>
+      <textarea id="code-output" readonly spellcheck="false"></textarea>
+      <div id="copy-toast" class="toast">操作成功</div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
