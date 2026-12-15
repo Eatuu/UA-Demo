@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能文本编码识别与批量无损转换工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>文本编码识别与批量无损转换工具</h1>
+            <p class="subtitle">纯本地浏览器处理，支持单文件精调与多文件一键批量转换打包下载</p>
+        </header>
+
+        <main>
+            <!-- 上传区域 -->
+            <section class="upload-section" id="dropZone">
+                <input type="file" id="fileInput" multiple hidden accept=".txt,.csv,.json,.xml,.html,.htm,.css,.js,.ts,.md,.log,.ini,.conf,.sql,.py,.java,.c,.cpp,.h,.php,.sh,.bat,.yaml,.yml">
+                <div class="upload-content">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p class="upload-title">点击选择文件 或 将多个文本文件拖拽至此</p>
+                    <p class="upload-hint">支持批量导入 TXT, CSV, JSON, XML, 代码文件等常见纯文本格式</p>
+                </div>
+            </section>
+
+            <!-- 工作区 -->
+            <section class="panel hidden" id="workspace">
+                <!-- 顶部文件列表与批量操作栏 -->
+                <div class="batch-header">
+                    <div class="batch-summary">
+                        <span class="badge-count" id="fileCountBadge">已加载 0 个文件</span>
+                        <span class="batch-tip">点击列表中的文件可切换预览及单独修改其源编码</span>
+                    </div>
+                    <div class="batch-actions">
+                        <button type="button" class="btn btn-outline btn-sm" id="addMoreBtn">+ 继续添加文件</button>
+                        <button type="button" class="btn-text danger-text" id="clearAllBtn">清空全部</button>
+                    </div>
+                </div>
+
+                <!-- 多文件列表容器 -->
+                <div class="file-list-container">
+                    <table class="file-table">
+                        <thead>
+                            <tr>
+                                <th>文件名</th>
+                                <th>大小</th>
+                                <th>识别源编码</th>
+                                <th>换行符</th>
+                                <th>状态</th>
+                                <th class="text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileListBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- 全局/当前文件编码控制栏 -->
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="sourceEncoding">
+                            当前选中文件源编码：
+                            <span class="badge" id="detectConfidence">检测中</span>
+                        </label>
+                        <select id="sourceEncoding">
+                            <option value="UTF-8">UTF-8 (无 BOM)</option>
+                            <option value="UTF-8-BOM">UTF-8 (带 BOM)</option>
+                            <option value="GB18030">GB18030 / GBK / GB2312 (简体中文)</option>
+                            <option value="Big5">Big5 (繁体中文)</option>
+                            <option value="UTF-16LE">UTF-16 LE</option>
+                            <option value="UTF-16BE">UTF-16 BE</option>
+                            <option value="Shift_JIS">Shift_JIS (日文)</option>
+                            <option value="EUC-KR">EUC-KR (韩文)</option>
+                            <option value="Windows-1252">Windows-1252 / ISO-8859-1 (西欧)</option>
+                        </select>
+                        <small class="help-text">仅针对当前预览文件纠偏；若单个文件乱码可在此修正</small>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="targetEncoding">统一目标导出编码：</label>
+                        <select id="targetEncoding">
+                            <option value="UTF-8">UTF-8 (推荐，通用标准)</option>
+                            <option value="UTF-8-BOM">UTF-8 with BOM (适合 Windows Excel 打开 CSV)</option>
+                            <option value="UTF-16LE">UTF-16 LE (带 BOM)</option>
+                            <option value="UTF-16BE">UTF-16 BE (带 BOM)</option>
+                            <option value="GBK">GBK / GB2312 (中文旧系统兼容)</option>
+                            <option value="Big5">Big5 (繁体旧系统兼容)</option>
+                        </select>
+                        <small class="help-text">批量导出时，所有文件均将转换为此目标编码</small>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="targetLineEnding">统一换行符转换（可选）：</label>
+                        <select id="targetLineEnding">
+                            <option value="keep">保持各文件原样</option>
+                            <option value="LF">LF (\n) - Linux / macOS</option>
+                            <option value="CRLF">CRLF (\r\n) - Windows</option>
+                        </select>
+                        <small class="help-text">跨平台批量传输文本时可统一换行符风格</small>
+                    </div>
+                </div>
+
+                <!-- 实时内容预览与统计 -->
+                <div class="preview-header">
+                    <div class="preview-title">
+                        <span>当前预览：<strong id="currentPreviewName">-</strong></span>
+                        <span class="warning-badge hidden" id="garbledWarning">⚠️ 检测到替换字符 (&#xFFFD;)，当前源编码可能不准确</span>
+                    </div>
+                    <div class="stats-bar" id="textStats">字符数: 0 | 行数: 0</div>
+                </div>
+
+                <div class="preview-box">
+                    <textarea id="previewText" readonly spellcheck="false" placeholder="文件内容将在此处显示..."></textarea>
+                </div>
+
+                <!-- 底部操作栏 -->
+                <div class="action-bar">
+                    <button type="button" class="btn btn-secondary" id="copyBtn">复制当前文本</button>
+                    <button type="button" class="btn btn-outline" id="exportSingleBtn">导出当前文件</button>
+                    <button type="button" class="btn btn-primary" id="exportBatchBtn">批量打包导出 (ZIP)</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="script.js"></script>
+</body>
+</html>
