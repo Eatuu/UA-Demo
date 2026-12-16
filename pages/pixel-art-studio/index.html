@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>像素画工作室 - Pixel Art Studio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>像素画工作室</h1>
+        <div class="file-actions">
+            <button id="btn-theme" class="btn">切换浅色主题</button>
+            <button id="btn-export-png" class="btn primary">导出图片 (PNG)</button>
+            <label for="input-import-image" class="btn">导入图片</label>
+            <input type="file" id="input-import-image" accept="image/*" hidden>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="toolbar">
+            <div class="tool-group">
+                <h3>基础工具</h3>
+                <div class="tool-grid">
+                    <button class="tool-btn active" data-tool="pencil" title="画笔 (P)">画笔</button>
+                    <button class="tool-btn" data-tool="eraser" title="橡皮擦 (E)">橡皮擦</button>
+                    <button class="tool-btn" data-tool="bucket" title="油漆桶填充 (G)">填充</button>
+                    <button class="tool-btn" data-tool="eyedropper" title="吸管取色 (I)">吸管</button>
+                </div>
+            </div>
+
+            <div class="tool-group">
+                <h3>形状工具</h3>
+                <div class="tool-grid">
+                    <button class="tool-btn" data-tool="line" title="直线 (L)">直线</button>
+                    <button class="tool-btn" data-tool="rect" title="矩形 (R)">矩形</button>
+                    <button class="tool-btn" data-tool="circle" title="圆形/椭圆 (C)">圆形</button>
+                </div>
+                <label class="setting-row checkbox-row shape-fill-row">
+                    <input type="checkbox" id="shape-filled">
+                    <span>实心填充形状</span>
+                </label>
+            </div>
+
+            <div class="tool-group">
+                <h3>颜色选择</h3>
+                <div class="color-picker-wrap">
+                    <input type="color" id="color-picker" value="#ff4757">
+                    <span id="color-hex">#FF4757</span>
+                </div>
+                <div id="palette" class="palette-grid"></div>
+            </div>
+
+            <div class="tool-group">
+                <h3>画布设置</h3>
+                <label class="setting-row">
+                    <span>尺寸:</span>
+                    <select id="grid-size">
+                        <option value="8">8 x 8</option>
+                        <option value="16" selected>16 x 16</option>
+                        <option value="24">24 x 24</option>
+                        <option value="32">32 x 32</option>
+                        <option value="48">48 x 48</option>
+                        <option value="64">64 x 64</option>
+                    </select>
+                </label>
+                <label class="setting-row">
+                    <span>导出倍率:</span>
+                    <select id="export-scale">
+                        <option value="1">1x (原像素)</option>
+                        <option value="10">10x</option>
+                        <option value="20" selected>20x</option>
+                        <option value="40">40x</option>
+                    </select>
+                </label>
+                <label class="setting-row checkbox-row">
+                    <input type="checkbox" id="toggle-grid" checked>
+                    <span>显示网格线</span>
+                </label>
+            </div>
+
+            <div class="tool-group">
+                <h3>编辑操作</h3>
+                <div class="action-grid">
+                    <button id="btn-undo" class="btn small">撤销</button>
+                    <button id="btn-redo" class="btn small">重做</button>
+                    <button id="btn-clear" class="btn small danger">清空画布</button>
+                </div>
+            </div>
+        </aside>
+
+        <section class="canvas-area">
+            <div class="canvas-wrapper">
+                <canvas id="pixel-canvas" width="512" height="512"></canvas>
+            </div>
+            <p id="status-bar" class="status-bar">就绪 | 坐标: (0, 0) | 尺寸: 16x16</p>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
