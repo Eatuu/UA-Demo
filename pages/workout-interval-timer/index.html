@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>运动间歇计时器 | 自定义动作库与方案保存</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container" id="appContainer">
+    <header class="header">
+      <h1>间歇运动计时器</h1>
+      <div class="presets">
+        <button class="preset-btn" data-preset="tabata">Tabata 燃脂</button>
+        <button class="preset-btn" data-preset="hiit">全身 HIIT</button>
+        <button class="preset-btn" data-preset="core">核心塑形</button>
+        <button class="preset-btn" data-preset="stretch">睡前拉伸</button>
+      </div>
+    </header>
+
+    <main class="timer-card">
+      <div class="status-badge" id="statusBadge">准备就绪</div>
+      <div class="current-exercise" id="currentExercise">第 1 组：开合跳</div>
+      <div class="next-exercise" id="nextExercise">下一组：高抬腿</div>
+
+      <div class="ring-wrapper">
+        <svg class="progress-ring" viewBox="0 0 260 260">
+          <circle class="ring-bg" cx="130" cy="130" r="116" />
+          <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="116" />
+        </svg>
+        <div class="time-display">
+          <div class="time-text" id="timeDisplay">00:30</div>
+          <div class="set-text" id="setDisplay">第 1 / 8 组</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-secondary" id="resetBtn" aria-label="重置">重置</button>
+        <button class="btn btn-primary" id="startPauseBtn" aria-label="开始">开始运动</button>
+        <button class="btn btn-secondary" id="skipBtn" aria-label="跳过">下一阶段</button>
+      </div>
+    </main>
+
+    <section class="settings-panel" id="settingsPanel">
+      <!-- 我的已存方案（本地记忆） -->
+      <div class="saved-plans-section">
+        <div class="section-header-row">
+          <h2>我的自定义方案（浏览器自动记忆）</h2>
+          <span class="auto-save-tip" id="autoSaveTip">已自动保存</span>
+        </div>
+        <div class="save-plan-bar">
+          <input type="text" id="planNameInput" placeholder="输入方案名（如：周二练腿日）" maxlength="20" />
+          <button type="button" class="mini-btn accent-mini-btn" id="savePlanBtn">收藏方案</button>
+        </div>
+        <div class="saved-plans-list" id="savedPlansList"></div>
+      </div>
+
+      <h2>训练参数设置</h2>
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label for="prepInput">准备倒计时 (秒)</label>
+          <div class="number-control">
+            <button type="button" class="step-btn" data-target="prepInput" data-step="-1">-</button>
+            <input type="number" id="prepInput" value="5" min="0" max="60" />
+            <button type="button" class="step-btn" data-target="prepInput" data-step="1">+</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <label for="workInput">运动时间 (秒)</label>
+          <div class="number-control">
+            <button type="button" class="step-btn" data-target="workInput" data-step="-5">-</button>
+            <input type="number" id="workInput" value="30" min="5" max="3600" />
+            <button type="button" class="step-btn" data-target="workInput" data-step="5">+</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <label for="restInput">组间休息 (秒)</label>
+          <div class="number-control">
+            <button type="button" class="step-btn" data-target="restInput" data-step="-5">-</button>
+            <input type="number" id="restInput" value="10" min="0" max="600" />
+            <button type="button" class="step-btn" data-target="restInput" data-step="5">+</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <label for="setsInput">总组数 (组)</label>
+          <div class="number-control">
+            <button type="button" class="step-btn" data-target="setsInput" data-step="-1">-</button>
+            <input type="number" id="setsInput" value="8" min="1" max="99" />
+            <button type="button" class="step-btn" data-target="setsInput" data-step="1">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 每组动作名称 + 常用运动备选词 -->
+      <div class="exercise-list-section">
+        <div class="section-header-row">
+          <label>每组动作名称（点选输入框后，可点下方备选词快速填入）</label>
+          <button type="button" class="mini-btn" id="fillCopyBtn" title="将第1组动作名复制到所有组">全部同第1组</button>
+        </div>
+
+        <div class="quick-tags-box">
+          <div class="category-tabs" id="categoryTabs">
+            <button type="button" class="cat-tab active" data-cat="cardio">燃脂有氧</button>
+            <button type="button" class="cat-tab" data-cat="upper">胸背手臂</button>
+            <button type="button" class="cat-tab" data-cat="lower">臀腿下肢</button>
+            <button type="button" class="cat-tab" data-cat="core">核心腹肌</button>
+            <button type="button" class="cat-tab" data-cat="stretch">热身拉伸</button>
+          </div>
+          <div class="exercise-chips" id="exerciseChips"></div>
+        </div>
+
+        <div class="exercise-inputs-list" id="exerciseInputsList"></div>
+      </div>
+
+      <!-- 语音与音效播报 -->
+      <div class="voice-settings">
+        <h2>语音与音效播报</h2>
+        <div class="voice-controls-grid">
+          <div class="voice-field">
+            <label for="voiceStyleSelect">播报风格</label>
+            <select id="voiceStyleSelect">
+              <option value="coach">激情健身教练（中气十足）</option>
+              <option value="gentle">温柔陪伴鼓励（舒缓节奏）</option>
+              <option value="strict">魔鬼教官特训（干脆利落）</option>
+              <option value="concise">极简纯提示（仅报动作与秒数）</option>
+              <option value="english">英文教练模式 (English Coach)</option>
+            </select>
+          </div>
+
+          <div class="voice-field">
+            <label for="voiceSelect">播报音色 (系统语音)</label>
+            <select id="voiceSelect">
+              <option value="">自动匹配默认语音</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="options-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="voiceToggle" checked />
+            <span>开启语音播报</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="beepToggle" checked />
+            <span>滴答提示音</span>
+          </label>
+          <button type="button" class="mini-btn" id="testVoiceBtn">试听语音</button>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <span class="total-duration" id="totalDuration">预计总时长: 05:15</span>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
