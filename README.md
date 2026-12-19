@@ -1,2 +1,3 @@
-# UA-Demo
-Use AI generated demo
+# AI 辅助生成的页面
+
+灵光乍现或者模仿现成网页的生成的页面
